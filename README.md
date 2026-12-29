@@ -14,6 +14,16 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.product(name: "Microsoft Azure Storage", package: "microsoft-azure-storage")`
 - `.product(name: "Microsoft Azure Storage HTTP Client", package: "microsoft-azure-storage")`, which needs `traits: ["HTTPClient"]` on the `.package` line
 
+Module `Either` here has the same name as the one of pointfreeco/swift-prelude; to use both, write:
+
+`.product(name: "Either", package: "swift-prelude", moduleAliases: ["Either": "PointFreeEither"])`
+
+Module `HTTP` here has the same name as the one of Zewo/zewo, and no alias is known to build both into one app.
+
+Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; to use both, write:
+
+`.product(name: "Tagged", package: "swift-tagged", moduleAliases: ["Tagged": "PointFreeTagged"])`
+
 ## Products
 
 - `Microsoft Azure Storage` (library)
@@ -30,6 +40,14 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - tvOS 27
 - watchOS 27
 - visionOS 27
+
+## Interface
+
+### Microsoft_Azure_Storage
+
+- `Microsoft.Azure.Storage` (enum)
+- `Microsoft.Azure.Storage.SharedKey` (struct)
+- `Microsoft.Azure.Storage.SharedKey.Error` (enum)
 
 ## Left out
 
