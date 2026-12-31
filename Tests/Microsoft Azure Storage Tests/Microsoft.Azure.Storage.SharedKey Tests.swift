@@ -119,6 +119,12 @@ extension `Microsoft.Azure.Storage.SharedKey Tests` {
     }
 
     @Test
+    func `of two header names that differ by a hyphen alone, the one without it comes first`() throws {
+        let request = Self.request("https://a.blob.core.windows.net/", [("x-ms-meta-a-b", "1"), ("x-ms-meta-ab", "2")])
+        #expect(try Self.text("a", request).contains("\nx-ms-meta-ab:2\nx-ms-meta-a-b:1\n"))
+    }
+
+    @Test
     func `a header sent more than once is signed once, with its values joined`() throws {
         let request = Self.request("https://a.blob.core.windows.net/", [("x-ms-meta-a", "1"), ("X-Ms-Meta-A", "2")])
         #expect(try Self.text("a", request).contains("\nx-ms-meta-a:1,2\n"))

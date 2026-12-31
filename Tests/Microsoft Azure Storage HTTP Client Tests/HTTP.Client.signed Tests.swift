@@ -55,6 +55,32 @@
             #expect(again == made)
         }
 
+        static func uploaded(_ headers: [(String, String)]) async throws -> (request: HTTP.Message.Request<[Byte]>, key: Microsoft.Azure.Storage.SharedKey) {
+            let wire = Wire()
+            let key = try Microsoft.Azure.Storage.SharedKey(account: "shop", key: "YWNjb3VudEtleQ==")
+            let client = HTTP.Client { request throws(HTTP.Client.Error) in
+                await wire.add(request)
+                return HTTP.Message.Response(status: .ok, headers: [], content: [])
+            }.signed(by: key, now: { 1_510_895_808 })
+            let whole = Self.request(.put, headers)
+            var request = HTTP.Message.Request<HTTP.Client.Body>(method: whole.method, target: whole.target)
+            request.headers = whole.headers
+            request.content = HTTP.Client.Body(chunks: [[Byte]("hel".utf8.map { Byte($0) }), [Byte]("lo".utf8.map { Byte($0) })])
+            _ = try await client.stream(uploading: request)
+            return (try #require(await wire.sent.first), key)
+        }
+
+        @Test
+        func `an upload of no known length is signed over the length it states`() async throws {
+            let (sent, key) = try await Self.uploaded([("Content-Length", "5")])
+            #expect(sent.headers[.authorization].map(\.text) == ["SharedKey shop:\(key.signature(of: key.text(for: sent, length: Cardinal(5))))"])
+        }
+
+        @Test
+        func `an upload of no known length that states none is refused`() async throws {
+            await #expect(throws: HTTP.Client.Error.streamedBody) { try await Self.uploaded([]) }
+        }
+
         @Test
         func `a request without an address is refused, since its account's host is unknown`() async throws {
             await #expect(throws: HTTP.Client.Error.malformed) { try await Self.sent(HTTP.Message.Request<[Byte]>(method: .options, target: .asterisk)) }
