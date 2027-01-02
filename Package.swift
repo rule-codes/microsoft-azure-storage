@@ -16,19 +16,22 @@ let package = Package(
         .library(name: "Microsoft Azure Storage HTTP Client", targets: ["Microsoft Azure Storage HTTP Client"]),
     ],
     traits: [
-        .trait(name: "HTTPClient", description: "Microsoft Azure Storage HTTP Client: an http-client that signs each request with an account's Shared Key")
+        .trait(name: "HTTPClient", description: "Microsoft Azure Storage HTTP Client: an http-client that signs each request with an account's Shared Key, or sends a shared access signature")
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/microsoft-azure", branch: "main"),
         .package(url: "https://github.com/rule-codes/cpu", branch: "main"),
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
+        .package(url: "https://github.com/rule-codes/calendar", branch: "main", traits: ["Gregorian"]),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/http", branch: "main"),
         .package(url: "https://github.com/rule-codes/http-client", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-2104", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-3339", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-4648", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-5322", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-791", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-9110", branch: "main"),
     ],
     targets: [
@@ -38,11 +41,14 @@ let package = Package(
                 .product(name: "Microsoft Azure", package: "microsoft-azure"),
                 .product(name: "CPU", package: "cpu"),
                 .product(name: "Byte", package: "byte"),
+                .product(name: "Calendar Gregorian", package: "calendar"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "HTTP", package: "http"),
                 .product(name: "IETF RFC 2104", package: "ietf-rfc-2104"),
+                .product(name: "IETF RFC 3339", package: "ietf-rfc-3339"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "IETF RFC 4648", package: "ietf-rfc-4648"),
+                .product(name: "IETF RFC 791", package: "ietf-rfc-791"),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
             ]
         ),
@@ -62,9 +68,12 @@ let package = Package(
             name: "Microsoft Azure Storage Tests",
             dependencies: [
                 .target(name: "Microsoft Azure Storage"),
+                .product(name: "Byte", package: "byte"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "HTTP", package: "http"),
+                .product(name: "IETF RFC 3339", package: "ietf-rfc-3339"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
+                .product(name: "IETF RFC 791", package: "ietf-rfc-791"),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
             ]
         ),

@@ -12,14 +12,26 @@
             prepared(knowing: { request, presence throws(HTTP.Client.Error) in
                 guard case .resource = request.target else { throw .malformed }
                 let length = try Self.length(of: request, presence)
-                var signed = request
-                let dated = HTTP.Field.Name(unchecked: "x-ms-date")
-                for name in [HTTP.Field.Name.authorization, .date, dated] { signed.headers.remove(name) }
-                signed.headers.append(HTTP.Field(dateTime: IETF.RFC.`5322`.DateTime(secondsSinceEpoch: Int64(now())), name: dated))
-                let authorization = key.authorization(of: signed, length: length)
-                signed.headers.append(HTTP.Field(name: .authorization, value: .init(unchecked: authorization)))
-                return signed
+                let date: IETF.RFC.`9110`.Date
+                do throws(IETF.RFC.`9110`.Date.Error) {
+                    date = try IETF.RFC.`9110`.Date(IETF.RFC.`5322`.DateTime(secondsSinceEpoch: Int64(now())))
+                } catch {
+                    throw .malformed
+                }
+                return key.signed(request, length: length, at: date)
             })
+        }
+
+        public func authorized(by signature: Microsoft.Azure.Storage.SharedAccessSignature) -> Self {
+            prepared { request throws(HTTP.Client.Error) in
+                var request = request
+                do throws(Microsoft.Azure.Storage.SharedAccessSignature.Error) {
+                    request.target = try signature.authorizing(request.target)
+                } catch {
+                    throw .malformed
+                }
+                return request
+            }
         }
 
         private static func length(

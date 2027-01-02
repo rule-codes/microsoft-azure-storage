@@ -33,7 +33,7 @@
             let address = IETF.RFC.`3986`.URI(unchecked: "https://shop.blob.core.windows.net/box/a?comp=block")
             var request = HTTP.Message.Request<[Byte]>(method: method, target: .resource(address))
             for (name, value) in headers { request.headers.append(HTTP.Field(name: .init(unchecked: name), value: .init(unchecked: value))) }
-            request.content = body.map { $0.utf8.map { Byte($0) } }
+            request.content = body.map { [Byte](bitPatterns: $0.utf8) }
             return request
         }
 
@@ -65,7 +65,7 @@
             let whole = Self.request(.put, headers)
             var request = HTTP.Message.Request<HTTP.Client.Body>(method: whole.method, target: whole.target)
             request.headers = whole.headers
-            request.content = HTTP.Client.Body(chunks: [[Byte]("hel".utf8.map { Byte($0) }), [Byte]("lo".utf8.map { Byte($0) })])
+            request.content = HTTP.Client.Body(chunks: [[Byte](utf8: "hel"), [Byte](utf8: "lo")])
             _ = try await client.stream(uploading: request)
             return (try #require(await wire.sent.first), key)
         }
@@ -84,6 +84,19 @@
         @Test
         func `a request without an address is refused, since its account's host is unknown`() async throws {
             await #expect(throws: HTTP.Client.Error.malformed) { try await Self.sent(HTTP.Message.Request<[Byte]>(method: .options, target: .asterisk)) }
+        }
+
+        @Test
+        func `a shared access signature is sent in the address, and no key signs the request`() async throws {
+            let wire = Wire()
+            let client = HTTP.Client { request throws(HTTP.Client.Error) in
+                await wire.add(request)
+                return HTTP.Message.Response(status: .ok, headers: [], content: [])
+            }.authorized(by: try Microsoft.Azure.Storage.SharedAccessSignature("sv=2026-12-06&sig=abc"))
+            _ = try await client.send(Self.request(.get))
+            let sent = try #require(await wire.sent.first)
+            #expect(sent.target.reference == "https://shop.blob.core.windows.net/box/a?comp=block&sv=2026-12-06&sig=abc")
+            #expect(sent.headers[.authorization].isEmpty)
         }
     }
 #endif
